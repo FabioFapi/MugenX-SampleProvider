@@ -15,6 +15,8 @@ A complete, working content provider for [MugenX](https://github.com/FabioFapi/c
 | Release calendar | `releaseCalendar` |
 | The app's HTTP client, cache folder, storage and logger | `attach(ProviderContext)` |
 
+> 📖 **Want to build your own provider?** Follow the step-by-step guide: **[docs/CREATE_A_PROVIDER.md](docs/CREATE_A_PROVIDER.md)**. It starts from a 40-line provider and covers HTTP and HTML parsing, episodes, playback sources, settings, testing, publishing and troubleshooting.
+
 ---
 
 ## Try it in MugenX
@@ -104,6 +106,8 @@ On Android, MugenX only accepts `https` repositories (cleartext HTTP is blocked)
 ---
 
 ## Make your own provider
+
+The short version is below. For the full walkthrough, see **[docs/CREATE_A_PROVIDER.md](docs/CREATE_A_PROVIDER.md)**.
 
 1. **Fork** this repository (or use it as a template), and clone it.
 2. **Rename** the package `com.example.mugenx.sample` to your own, such as `io.github.you.mugenx.mysite`.
