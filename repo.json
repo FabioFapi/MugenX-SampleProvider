@@ -1,0 +1,19 @@
+{
+  "name": "MugenX Sample Provider",
+  "manifestVersion": 1,
+  "providers": [
+    {
+      "id": "sample.openmovies",
+      "displayName": "Open Movies (Sample)",
+      "description": "Blender open movies under Creative Commons: a reference provider for MugenX developers",
+      "downloadUrl": "https://raw.githubusercontent.com/FabioFapi/MugenX-SampleProvider/builds/SampleProvider.jar",
+      "desktopDownloadUrl": "https://raw.githubusercontent.com/FabioFapi/MugenX-SampleProvider/builds/SampleProvider-jvm.jar",
+      "entryClass": "com.example.mugenx.sample.SampleProvider",
+      "version": "1",
+      "author": "MugenX",
+      "apiVersion": 5,
+      "language": "en",
+      "contentTypes": ["Movie", "TvSeries"]
+    }
+  ]
+}
