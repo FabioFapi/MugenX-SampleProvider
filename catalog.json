@@ -1,0 +1,141 @@
+{
+  "schema": 1,
+  "sections": [
+    { "id": "featured", "title": "Featured open movies", "titles": ["sintel", "cosmos-laundromat", "tears-of-steel", "big-buck-bunny"] },
+    { "id": "series", "title": "Short series", "titles": ["caminandes"] },
+    { "id": "classics", "title": "Blender classics", "titles": ["elephants-dream", "big-buck-bunny", "sintel"] }
+  ],
+  "titles": [
+    {
+      "id": "big-buck-bunny",
+      "type": "movie",
+      "title": "Big Buck Bunny",
+      "year": 2008,
+      "genres": ["Animation", "Comedy"],
+      "synopsis": "A gentle giant rabbit enjoys a quiet day in the forest until three mischievous rodents push him too far, and he plans a comic revenge.",
+      "poster": "https://archive.org/services/img/BigBuckBunny_124",
+      "runtimeMinutes": 10,
+      "license": "CC BY 3.0 · Blender Foundation",
+      "sources": [
+        { "label": "Adaptive HLS (Mux test stream)", "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8", "quality": 1080 },
+        { "label": "Internet Archive MP4", "url": "https://archive.org/download/BigBuckBunny_124/Content/big_buck_bunny_720p_surround.mp4", "quality": 360 }
+      ]
+    },
+    {
+      "id": "elephants-dream",
+      "type": "movie",
+      "title": "Elephants Dream",
+      "year": 2006,
+      "genres": ["Animation", "Sci-Fi"],
+      "synopsis": "Two men explore an endless, surreal machine: the older one claims to know its every corner, the younger one starts to doubt what he is shown. The first Blender open movie.",
+      "poster": "https://archive.org/services/img/ElephantsDream",
+      "runtimeMinutes": 11,
+      "license": "CC BY 3.0 · Blender Foundation",
+      "sources": [
+        { "label": "Internet Archive MP4", "url": "https://archive.org/download/ElephantsDream/ed_hd.mp4", "quality": 360 },
+        { "label": "Internet Archive MP4 (data saver)", "url": "https://archive.org/download/ElephantsDream/ed_hd_512kb.mp4", "quality": 240 }
+      ]
+    },
+    {
+      "id": "sintel",
+      "type": "movie",
+      "title": "Sintel",
+      "year": 2010,
+      "genres": ["Animation", "Fantasy"],
+      "synopsis": "A lonely young woman crosses a hostile land to find the baby dragon she once rescued and raised, and was then taken from her.",
+      "poster": "https://archive.org/download/Sintel/Poster.jpg",
+      "runtimeMinutes": 15,
+      "license": "CC BY 3.0 · Blender Foundation",
+      "sources": [
+        { "label": "Internet Archive MP4", "url": "https://archive.org/download/Sintel/sintel-2048-stereo.mp4", "quality": 872 },
+        { "label": "Internet Archive MP4 (data saver)", "url": "https://archive.org/download/Sintel/sintel-2048-stereo_512kb.mp4", "quality": 240 }
+      ],
+      "subtitles": [
+        { "language": "en", "label": "English", "url": "https://durian.blender.org/wp-content/content/subtitles/sintel_en.srt" },
+        { "language": "it", "label": "Italiano", "url": "https://durian.blender.org/wp-content/content/subtitles/sintel_it.srt" }
+      ]
+    },
+    {
+      "id": "tears-of-steel",
+      "type": "movie",
+      "title": "Tears of Steel",
+      "year": 2012,
+      "genres": ["Sci-Fi", "Live action"],
+      "synopsis": "In a future Amsterdam taken over by robots, a group of scientists tries to save the world by re-staging the break-up that started it all.",
+      "poster": "https://archive.org/download/Tears-of-Steel/tos-poster.jpg",
+      "runtimeMinutes": 12,
+      "license": "CC BY 3.0 · Blender Foundation",
+      "sources": [
+        { "label": "Adaptive HLS (Unified Streaming demo)", "url": "https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8", "quality": 750 },
+        { "label": "Internet Archive MP4", "url": "https://archive.org/download/Tears-of-Steel/tears_of_steel_1080p.mp4", "quality": 360 }
+      ]
+    },
+    {
+      "id": "cosmos-laundromat",
+      "type": "movie",
+      "title": "Cosmos Laundromat: First Cycle",
+      "year": 2015,
+      "genres": ["Animation", "Fantasy", "Comedy"],
+      "synopsis": "On a desolate island, a suicidal sheep named Franck meets a mysterious salesman who offers him the gift of a lifetime. Or of many lifetimes.",
+      "poster": "https://archive.org/services/img/CosmosLaundromatFirstCycle",
+      "runtimeMinutes": 12,
+      "license": "CC BY 4.0 · Blender Foundation",
+      "sources": [
+        { "label": "Internet Archive MP4", "url": "https://archive.org/download/CosmosLaundromatFirstCycle/Cosmos%20Laundromat%20-%20First%20Cycle%20(1080p).mp4", "quality": 804 }
+      ],
+      "subtitles": [
+        { "language": "en", "label": "English", "url": "https://archive.org/download/CosmosLaundromatFirstCycle/CosmosLaundromat-FirstCycle1080p.en.srt" },
+        { "language": "it", "label": "Italiano", "url": "https://archive.org/download/CosmosLaundromatFirstCycle/CosmosLaundromat-FirstCycle1080p.it.srt" },
+        { "language": "fr", "label": "Français", "url": "https://archive.org/download/CosmosLaundromatFirstCycle/CosmosLaundromat-FirstCycle1080p.fr.srt" },
+        { "language": "es", "label": "Español", "url": "https://archive.org/download/CosmosLaundromatFirstCycle/CosmosLaundromat-FirstCycle1080p.es.srt" }
+      ]
+    },
+    {
+      "id": "caminandes",
+      "type": "series",
+      "title": "Caminandes",
+      "year": 2013,
+      "genres": ["Animation", "Comedy"],
+      "synopsis": "Koro the llama keeps trying to get to the greener side of things in Patagonia: a fence, a road, a penguin with a berry. Three short episodes.",
+      "poster": "https://archive.org/services/img/CaminandesLlamigos",
+      "license": "CC BY 3.0 · Blender Foundation",
+      "status": "Completed",
+      "airsWeekly": { "day": "FRIDAY", "time": "18:00" },
+      "episodes": [
+        {
+          "number": 1,
+          "title": "Llama Drama",
+          "year": 2013,
+          "synopsis": "Koro wants the grass on the other side of the road, and the road is not on his side.",
+          "thumbnail": "https://archive.org/services/img/Caminandes1LlamaDrama",
+          "runtimeMinutes": 2,
+          "sources": [
+            { "label": "Internet Archive MP4", "url": "https://archive.org/download/Caminandes1LlamaDrama/01_llama_drama_1080p.mp4", "quality": 1080 }
+          ]
+        },
+        {
+          "number": 2,
+          "title": "Gran Dillama",
+          "year": 2013,
+          "synopsis": "An electric fence stands between Koro and a field of fresh grass.",
+          "thumbnail": "https://archive.org/services/img/Caminandes2GranDillama",
+          "runtimeMinutes": 3,
+          "sources": [
+            { "label": "Internet Archive MP4", "url": "https://archive.org/download/Caminandes2GranDillama/02_gran_dillama_1080p.mp4", "quality": 1080 }
+          ]
+        },
+        {
+          "number": 3,
+          "title": "Llamigos",
+          "year": 2016,
+          "synopsis": "Winter: Koro and a hungry penguin both want the last berries in sight.",
+          "thumbnail": "https://archive.org/services/img/CaminandesLlamigos",
+          "runtimeMinutes": 3,
+          "sources": [
+            { "label": "Internet Archive MP4", "url": "https://archive.org/download/CaminandesLlamigos/Caminandes_%20Llamigos-1080p.mp4", "quality": 1080 }
+          ]
+        }
+      ]
+    }
+  ]
+}
