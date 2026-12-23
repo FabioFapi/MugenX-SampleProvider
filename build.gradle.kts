@@ -22,10 +22,10 @@ plugins {
 // ------------------------------------------------------------------ Change these for your provider
 
 /** PROVIDER_API_VERSION of the jars in libs/ (tools/update-mugenx-api.sh prints it). */
-val providerApiVersion = 5
+val providerApiVersion = 6
 
 /** Bump it on every release: MugenX offers an update only when this number goes up. */
-version = "1"
+version = "2"
 
 val pluginFileName = "SampleProvider"
 
@@ -71,7 +71,7 @@ dependencies {
     compileOnly("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2")
     compileOnly("org.jetbrains.kotlinx:kotlinx-serialization-json:1.9.0")
 
-    // Example: bundled("org.jsoup:jsoup:1.18.1")
+    // Example: bundled("org.jsoup:jsoup:1.22.2")
 
     d8("com.android.tools:r8:9.3.38")
 

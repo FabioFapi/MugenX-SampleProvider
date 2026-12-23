@@ -1,5 +1,6 @@
 package com.example.mugenx.sample
 
+import com.rix.mugenx.core.model.CatalogNode
 import com.rix.mugenx.core.model.MediaItem
 import com.rix.mugenx.core.model.MediaType
 import com.rix.mugenx.core.model.SearchQuery
@@ -83,6 +84,26 @@ class SampleProviderTest {
         p.search(SearchQuery(""))
         val genre = p.searchFilters().first { it.id == SampleProvider.FILTER_GENRE }
         assertTrue(genre.options.any { it.id == "Animation" })
+    }
+
+    @Test
+    fun `every category lists titles`() = runBlocking {
+        val p = provider()
+        val catalog = p.catalog()
+        assertEquals(listOf("movies", "series", "decades"), catalog.nodes.map { it.id })
+        assertTrue(catalog.browseAll && p.search(SearchQuery("")).items.isNotEmpty())
+
+        // Like the app: an empty search with the filters of the category and of those above it.
+        suspend fun visit(node: CatalogNode, inherited: Map<String, Set<String>>) {
+            val filters = inherited + node.filters
+            assertTrue(p.search(SearchQuery("", filters = filters)).items.isNotEmpty(), "${node.id} is empty")
+            assertEquals(node.children.size, node.children.map { it.id }.toSet().size, "${node.id}: duplicate ids")
+            node.children.forEach { visit(it, filters) }
+        }
+        catalog.nodes.forEach { visit(it, emptyMap()) }
+
+        val comedies = catalog.nodes.first().let { it.filters + it.children.first { c -> c.id == "Comedy" }.filters }
+        assertTrue(p.search(SearchQuery("", filters = comedies)).items.all { it.type == MediaType.MOVIE })
     }
 
     @Test

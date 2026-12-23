@@ -1,6 +1,6 @@
 # MugenX Sample Provider
 
-A complete, working content provider for [MugenX](https://github.com/FabioFapi/composestream), meant to be **read, run and copied**.
+A complete, working content provider for [MugenX](https://github.com/FabioFapi/MugenX), meant to be **read, run and copied**.
 
 - **For users:** a free provider with legal content. It lists Blender Foundation open movies (Creative Commons), with HD sources, adaptive HLS streams and subtitles.
 - **For developers:** a template to build your own provider. It uses every part of the provider API and ships with tests and a publishing pipeline.
@@ -8,6 +8,7 @@ A complete, working content provider for [MugenX](https://github.com/FabioFapi/c
 | Uses | Where |
 |---|---|
 | Search with filters and paging | `search`, `searchFilters` |
+| Catalog: categories to browse without typing | `catalog` |
 | Home rows | `homeSections`, `loadHomeSection` |
 | Details: synopsis, genres, seasons and episodes, recommendations, next-episode countdown | `loadDetails` |
 | Several sources with quality, HLS and MP4, subtitles, "unplayable" fallback | `loadLinks` |
@@ -38,7 +39,7 @@ Install **Open Movies (Sample)**. It works on Android and on desktop.
                  Android: SampleProvider.jar      (classes.dex, DexClassLoader)
                  Desktop: SampleProvider-jvm.jar  (.class files, URLClassLoader)
            ──► new SampleProvider()               (entryClass, no-argument constructor)
-           ──► metadata.apiVersion == app's PROVIDER_API_VERSION ?  otherwise refused
+           ──► metadata.apiVersion supported by the app ?  otherwise refused
            ──► attach(ProviderContext)            (httpClient, storage, cacheDir, logger)
            ──► search / homeSections / loadDetails / loadLinks / …  (suspend, any thread)
 ```
@@ -135,7 +136,7 @@ The short version is below. For the full walkthrough, see **[docs/CREATE_A_PROVI
 
 | Rule | Why |
 |---|---|
-| `apiVersion = PROVIDER_API_VERSION` (the constant, not a number) | It records the API your jar was compiled against. MugenX refuses plugins built for another version |
+| `apiVersion = PROVIDER_API_VERSION` (the constant, not a number) | It records the API your jar was compiled against. MugenX refuses plugins built for a version it does not support |
 | Keep a public no-argument constructor on the entry class | MugenX creates it by reflection |
 | `metadata` must not depend on `attach` | The app reads it before calling `attach` |
 | Every `MediaItem` has `sourceProviderId = metadata.id` | Otherwise the app asks another provider for its details and links |
@@ -144,6 +145,7 @@ The short version is below. For the full walkthrough, see **[docs/CREATE_A_PROVI
 | Keep shared state thread safe | Several calls can run at the same time (here: a `Mutex` around the catalog) |
 | Throw with a readable message, or return `PlaybackSource.Unplayable(reason)` | The app shows that message to the user |
 | Setting values may be missing | The app saves a value only after the user changes it, so always fall back to the default |
+| `search` must accept an empty text | Browsing a catalog category is a search with only filters |
 | `searchFilters()` and `settings()` are not `suspend` | Build them from data you already have (here: the cached catalog) |
 | Never bundle Kotlin, coroutines, OkHttp, serialization or the API | Two copies of the same classes → `ClassCastException` / `LinkageError` |
 | Use the same Kotlin version as MugenX, or an older one | The app supplies the Kotlin standard library |
@@ -163,7 +165,7 @@ bash tools/update-mugenx-api.sh /path/to/MugenX   # rebuilds libs/*.jar, prints 
 
 Users then reinstall or update the provider from Settings → Extensions.
 
-`docs/API_PROVIDER_E_PLUGIN.md` in the MugenX repository explains which API changes raise the version.
+MugenX also accepts plugins built for the previous API versions it still supports (now 5 and 6), so an update is not always urgent: a plugin built for 5 works, it only cannot declare its own `catalog`. The history of the versions is at the top of [`ContentProvider.kt`](https://github.com/FabioFapi/MugenX/blob/main/core/provider-api/src/commonMain/kotlin/com/rix/mugenx/core/providerapi/ContentProvider.kt).
 
 ---
 

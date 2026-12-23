@@ -38,7 +38,7 @@ When a user installs your provider, MugenX:
 
 1. downloads the jar for its platform;
 2. creates your class (the `entryClass` in the manifest) with its **no-argument constructor**;
-3. checks that `metadata.apiVersion` equals the app's `PROVIDER_API_VERSION`, and refuses the plugin otherwise;
+3. checks that it supports `metadata.apiVersion` (now 5 and 6), and refuses the plugin otherwise;
 4. calls `attach(context)` once, passing its HTTP client, a private storage, a cache folder and a logger;
 5. from then on calls your methods (`search`, `loadDetails`, `loadLinks`…) whenever the user browses.
 
@@ -192,10 +192,10 @@ suspend fun searchApi(text: String): List<ApiShow> =
 
 ### HTML
 
-The app does not include an HTML parser, so you ship one with your plugin. In `build.gradle.kts`:
+An HTML parser is not among the libraries the app supplies to plugins, so you ship one with yours. In `build.gradle.kts`:
 
 ```kotlin
-bundled("org.jsoup:jsoup:1.18.1")
+bundled("org.jsoup:jsoup:1.22.2")
 ```
 
 `bundled` libraries are compiled in and packed into both jars.
@@ -283,8 +283,9 @@ override suspend fun loadDetails(item: MediaItem): MediaDetails {
 
 A few details:
 - Movies have no seasons: leave `seasons` empty.
-- `Season.label` replaces the "Season N" title. ByTheWay uses it for "SUB" / "DUB" versions of the same anime.
+- `Season.label` replaces the "Season N" title. Use it, for example, for the "SUB" and "DUB" versions of the same series.
 - `nextEpisodeAtEpochMillis` shows a countdown to the next episode.
+- `Episode.airDateEpochMillis` is when an episode airs: when your provider has no `releaseCalendar` (or it is empty for the week), the app builds the calendar from these dates.
 - `externalIds` (TMDB, IMDb, AniList, MyAnimeList) lets the app add extra information, such as reviews. Set it only when you are sure of the ids.
 - An exception thrown here is shown to the user, so give it a readable message.
 
@@ -359,9 +360,36 @@ override fun searchFilters() = listOf(
 
 The user's choices arrive in `search(query)` as `query.filters`, a map from filter id to the chosen option ids, e.g. `{"genre": {"action"}}`. A missing filter means "any". `searchFilters()` is **not** `suspend`: build it from fixed values or from data you already have.
 
+### Catalog
+
+The app has a page to browse each source by category, without typing. You describe the categories as a tree:
+
+```kotlin
+override suspend fun catalog() = ProviderCatalog(
+    nodes = listOf(
+        CatalogNode(
+            id = "movies", label = "Movies", filters = mapOf("type" to setOf("movie")),
+            children = listOf(
+                CatalogNode(id = "action", label = "Action", filters = mapOf("genre" to setOf("action"))),
+                CatalogNode(id = "drama", label = "Drama", filters = mapOf("genre" to setOf("drama"))),
+            ),
+        ),
+        CatalogNode(id = "series", label = "Series", filters = mapOf("type" to setOf("series"))),
+    ),
+    browseAll = true,   // adds "All titles": a search with no text and no filters
+)
+```
+
+- Opening a category calls `search` with an **empty text** and the filters of the category plus those of its parents: "Movies › Action" arrives as `{"type": {"movie"}, "genre": {"action"}}`. If both set the same filter, the child wins. So `search` must work without text.
+- The filter ids are yours: use those of `searchFilters()`, or others that only `search` knows.
+- A node without `filters` only groups its children. Ids must be unique among siblings.
+- Set `browseAll = true` only if your source can list everything.
+
+Without `catalog()`, MugenX builds the categories from `searchFilters()`: one group per filter, one category per option. It needs no declared capability, and API version 6.
+
 ### Settings
 
-They appear under Settings → Providers → your provider.
+They appear in Settings → Extensions, behind the options button (⚙) of your installed provider.
 
 ```kotlin
 override fun settings() = listOf(
@@ -477,7 +505,7 @@ The build writes `repo.json` for you. This is what each field means:
 | `providers[].downloadUrl` | for Android | The dex jar |
 | `providers[].desktopDownloadUrl` | for desktop | The JVM jar. Without it, the plugin shows as unavailable on PC |
 | `providers[].entryClass` | yes | Full class name of your `ContentProvider` |
-| `providers[].apiVersion` | yes | Must equal the app's API version, or the app shows the plugin as not installable |
+| `providers[].apiVersion` | yes | Must be a version the app supports, or the app shows the plugin as not installable |
 | `providers[].version` | recommended | Needed for updates |
 | `description`, `author`, `language`, `contentTypes`, `sizeBytes` | no | Shown in the list and used by its filters |
 
@@ -485,7 +513,7 @@ One repository can list several providers: add more entries to `providers`. They
 
 ### When MugenX changes its API
 
-When a new MugenX version raises `PROVIDER_API_VERSION`, users see your provider as not installable until you update it.
+When a new MugenX version raises `PROVIDER_API_VERSION`, your provider keeps working as long as the app still supports the version it was built for. After that, users see it as not installable until you update it. The other way round, a plugin built for a newer API than the user's app asks them to update the app.
 
 1. Refresh the API copy in `libs/`:
    ```bash
@@ -512,6 +540,7 @@ When a new MugenX version raises `PROVIDER_API_VERSION`, users see your provider
 | `fun searchFilters(): List<SearchFilter>` | no | Not suspending |
 | `fun settings(): List<ProviderSetting>` | no | Not suspending |
 | `fun onSettingsChanged()` | no | |
+| `suspend fun catalog(): ProviderCatalog?` | no | API 6. Without it, the categories come from `searchFilters()` |
 | `suspend fun homeSections(): List<HomeSectionDef>` | no | Declare `HOME_SECTIONS` |
 | `suspend fun loadHomeSection(sectionId: String, page: Int): PagedResult<MediaItem>` | no | |
 | `suspend fun releaseCalendar(fromEpochMillis: Long, toEpochMillis: Long): List<ScheduledRelease>` | no | Declare `RELEASE_CALENDAR` |
@@ -535,10 +564,12 @@ When a new MugenX version raises `PROVIDER_API_VERSION`, users see your provider
 | `MediaItem` | `id`, `sourceProviderId`, `type` (`MOVIE`, `TV_SHOW`, `EPISODE`, `ANIME`), `title`, `posterUrl`, `backdropUrl`, `year`, `badges` (labels on the poster), `score` |
 | `MediaDetails` | `item`, `synopsis`, `genres`, `cast`, `seasons`, `status`, `score`, `recommendations`, `nextEpisodeAtEpochMillis`, `externalIds` |
 | `Season` | `number`, `episodes`, `label` |
-| `Episode` | `item`, `seasonNumber`, `episodeNumber`, `title`, `thumbnailUrl`, `synopsis`, `runtimeMinutes`, `isFiller` |
+| `Episode` | `item`, `seasonNumber`, `episodeNumber`, `title`, `thumbnailUrl`, `synopsis`, `airDateEpochMillis`, `runtimeMinutes`, `isFiller` |
 | `ExternalIds` | `aniList`, `myAnimeList`, `tmdb`, `imdb` |
 | `PagedResult<T>` | `items`, `page`, `hasMore` |
 | `SearchQuery` | `text`, `page`, `filters` |
+| `ProviderCatalog` | `nodes`, `browseAll` |
+| `CatalogNode` | `id`, `label`, `filters`, `children` |
 | `HomeSectionDef` | `id`, `title` |
 | `ScheduledRelease` | `item`, `airingAtEpochMillis`, `hasTime`, `episodeNumber`, `totalEpisodes`, `note` |
 
@@ -551,7 +582,7 @@ When a new MugenX version raises `PROVIDER_API_VERSION`, users see your provider
 | `PlaybackSource.Unplayable` | `reason` |
 | `SubtitleTrack` | `uri`, `mimeType`, `language`, `label` |
 
-Some constructors have parameters that the app ignores. They are kept only for compatibility with older plugins: `Media3Playable.isDub`, `Episode.airDateEpochMillis`. Use named arguments and leave them out.
+`Media3Playable.isDub` is ignored by the app and kept only for compatibility with older plugins. Use named arguments and leave it out.
 
 ---
 
@@ -561,7 +592,7 @@ Some constructors have parameters that the app ignores. They are kept only for c
 |---|---|---|
 | "Unable to read the repository" / "Invalid manifest format" | The URL is not a `repo.json`, or the JSON is broken | Open the URL in a browser. Before the first build there is no `builds` branch yet |
 | "The repository answered with code 404" | Wrong URL, or the workflow has not published yet | Check the Actions tab of your repository |
-| "Plugin for provider version X, the app uses Y" | Plugin and app use different API versions | Section 10, "When MugenX changes its API" (or update the app) |
+| "Plugin for provider version X, the app uses Y" | The app does not support the API version of the plugin | Section 10, "When MugenX changes its API" (or update the app) |
 | "This repository publishes no desktop build of this plugin" | `desktopDownloadUrl` missing | Publish the `-jvm.jar` (the template does it) |
 | "Unable to load the provider: io.github.you.MySiteProvider" (just your class name) | `entryClass` is wrong: the class is not in the jar | Full name, package included |
 | "Unable to load the provider: org/jsoup/Jsoup" (a path with slashes) | A library your code uses is neither supplied by the app nor bundled | Add it with `bundled(...)`. `PluginJarTest` finds this before you publish |
@@ -570,6 +601,7 @@ Some constructors have parameters that the app ignores. They are kept only for c
 | `ClassCastException` / `LinkageError` mentioning kotlin, okhttp… | You bundled a library the app already has | Make it `compileOnly` again |
 | `UninitializedPropertyAccessException` (`lateinit`) | A method used something set up in `attach`, or `metadata` did | Never use `attach` state in `metadata`, in property initialisers or in the constructor |
 | The app freezes, or the error says `NetworkOnMainThreadException` | Blocking call outside `Dispatchers.IO`: MugenX may call you on the main thread | Wrap OkHttp calls in `withContext(Dispatchers.IO)` |
+| A catalog category is empty | `search` returns nothing for an empty text, or ignores the filter ids of the category | Handle `query.text == ""` and the filters you put in `catalog()` |
 | Details or Play open another provider's content | `sourceProviderId` not set to your `metadata.id` | Set it on every `MediaItem`, episodes included |
 | Favourites or history entries stop working | `id` changed, or `MediaItem.id` was not stable | Keep ids stable (section 5) |
 | The update is not offered | `version` was not raised | Raise it and push |

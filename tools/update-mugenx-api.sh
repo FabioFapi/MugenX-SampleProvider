@@ -9,7 +9,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-APP="${1:-$HOME/StudioProjects/composestream}"
+APP="${1:-$HOME/StudioProjects/MugenX}"
 
 (cd "$APP" && ./gradlew :core:model:desktopJar :core:provider-api:desktopJar --console=plain -q)
 mkdir -p "$ROOT/libs"

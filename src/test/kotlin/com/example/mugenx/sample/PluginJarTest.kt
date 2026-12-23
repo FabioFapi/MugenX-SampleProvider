@@ -56,6 +56,7 @@ class PluginJarTest {
             // Offline, so this also reads the catalog bundled in the jar.
             assertTrue(provider.search(SearchQuery("caminandes")).items.isNotEmpty())
             assertTrue(provider.homeSections().isNotEmpty())
+            assertTrue(provider.catalog()!!.nodes.isNotEmpty())
         }
     }
 }
